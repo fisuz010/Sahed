@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معرضي - متجرك الشخصي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tahoma', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9edf2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 20px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            background: linear-gradient(135deg, #2c3e50, #e74c3c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .admin-status {
+            position: absolute;
+            top: 20px;
+            left: 40px;
+        }
+
+        .admin-btn-header {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .admin-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin-right: 10px;
+            text-decoration: underline;
+        }
+
+        .admin-bar {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .admin-bar.hidden {
+            display: none;
+        }
+
+        .admin-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .add-btn {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #27ae60;
+            transform: scale(1.05);
+        }
+
+        .clear-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #c0392b;
+        }
+
+        .products-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .product-price {
+            font-size: 24px;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .product-price small {
+            font-size: 14px;
+            font-weight: normal;
+            color: #888;
+        }
+
+        .product-desc {
+            color: #666;
+            font-size: 14px;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+
+        .contact-btn {
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .contact-btn:hover {
+            background: #2980b9;
+        }
+
+        .delete-product {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-card:hover .delete-product {
+            display: flex;
+        }
+
+        body:not(.admin-mode) .delete-product {
+            display: none !important;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 25px;
+            padding: 30px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .modal-content input,
+        .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .modal-content input:focus,
+        .modal-content textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .modal-content textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-btn {
+            flex: 1;
+            padding: 12px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #888;
+            font-size: 18px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2c3e50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            z-index: 2000;
+            animation: fadeInOut 2s ease;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        .login-box h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .login-error {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 700px) {
+            .products-container {
+                grid-template-columns: 1fr;
+            }
+            .admin-bar {
+                flex-direction: column;
+                padding: 0 20px;
+            }
+            .admin-status {
+                position: static;
+                margin-bottom: 10px;
+                text-align: center;
+            }
+            .header {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="admin-status" id="adminStatus">
+        <button class="admin-btn-header" onclick="showLoginModal()">🔐 دخول الأدمن</button>
+    </div>
+    <h1>🏪 معرضي الشخصي</h1>
+    <p>كل ما تريد بيعه في مكان واحد</p>
+</div>
+
+<div class="admin-bar hidden" id="adminBar">
+    <button class="admin-btn add-btn" onclick="openAddModal()">➕ إضافة منتج جديد</button>
+    <button class="admin-btn clear-btn" onclick="clearAllProducts()">🗑️ حذف كل المنتجات</button>
+</div>
+
+<div class="products-container" id="productsContainer"></div>
+
+<!-- نافذة إضافة منتج -->
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <h2>✨ إضافة منتج جديد</h2>
+        <input type="text" id="productName" placeholder="اسم المنتج (مثال: ساعة يد)">
+        <input type="number" id="productPrice" placeholder="السعر (مثال: 150)">
+        <input type="text" id="productImage" placeholder="رابط الصورة (اختياري)">
+        <textarea id="productDesc" placeholder="وصف المنتج (اختياري)"></textarea>
+        <input type="text" id="productPhone" placeholder="رقم واتساب للتواصل (مثال: 05xxxxxxxx)">
+        
+        <div class="modal-buttons">
+            <button class="save-btn" onclick="addProduct()">💾 حفظ المنتج</button>
+            <button class="cancel-btn" onclick="closeModal()">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة تسجيل الدخول -->
+<div class="login-modal" id="loginModal">
+    <div class="login-box">
+        <h2>🔐 دخول الأدمن</h2>
+        <input type="password" id="adminPassword" placeholder="كلمة السر">
+        <button onclick="checkAdminLogin()">تسجيل الدخول</button>
+        <div class="login-error" id="loginError"></div>
+    </div>
+</div>
+
+<script>
+    // 🔐 كلمة سر الأدمن - غيرها إلى ما تريد
+    const ADMIN_PASSWORD = "admin123";
+    
+    let isAdmin = false;
+    let products = [];
+
+    function checkAdminSession() {
+        const savedAdmin = sessionStorage.getItem('isAdmin');
+        if (savedAdmin === 'true') {
+            isAdmin = true;
+            enableAdminMode();
+        }
+    }
+
+    function enableAdminMode() {
+        isAdmin = true;
+        sessionStorage.setItem('isAdmin', 'true');
+        document.body.classList.add('admin-mode');
+        document.getElementById('adminBar').classList.remove('hidden');
+        document.getElementById('adminStatus').innerHTML = `
+            <div class="admin-badge">
+                👑 أدمن 
+                <button class="logout-btn" onclick="logout()">خروج</button>
+            </div>
+        `;
+        showToast('✅ مرحباً أدمن! يمكنك الآن إدارة المنتجات');
+        displayProducts(); // تحديث العرض لإظهار أزرار الحذف
+    }
+
+    function logout() {
+        isAdmin = false;
+        sessionStorage.removeItem('isAdmin');
+        document.body.classList.remove('admin-mode');
+        document.getElementById('adminBar').classList.add('hidden');
+        document.getElementById('adminStatus').innerHTML = `
+            <button class="admin-btn-header" onclick="showLoginModal()">🔐 دخول الأدمن</button>
+        `;
+        showToast('👋 تم تسجيل الخروج');
+        displayProducts(); // تحديث العرض لإخفاء أزرار الحذف
+    }
+
+    function showLoginModal() {
+        document.getElementById('loginModal').style.display = 'flex';
+        document.getElementById('adminPassword').value = '';
+        document.getElementById('loginError').innerText = '';
+    }
+
+    function checkAdminLogin() {
+        const password = document.getElementById('adminPassword').value;
+        
+        if (password === ADMIN_PASSWORD) {
+            document.getElementById('loginModal').style.display = 'none';
+            enableAdminMode();
+        } else {
+            document.getElementById('loginError').innerText = '❌ كلمة سر خاطئة';
+        }
+    }
+
+    function loadProducts() {
+        const saved = localStorage.getItem('my_products');
+        if (saved) {
+            products = JSON.parse(saved);
+        } else {
+            products = [
+                {
+                    id: Date.now() + 1,
+                    name: "ساعة ابل مستعملة",
+                    price: 850,
+                    image: "https://picsum.photos/id/1/300/250",
+                    desc: "حالة ممتازة، البطارية 95%، مع الشاحن",
+                    phone: "0500000001"
+                },
+                {
+                    id: Date.now() + 2,
+                    name: "لابتوب للبيع",
+                    price: 2200,
+                    image: "https://picsum.photos/id/0/300/250",
+                    desc: "رام 16GB، معالج i7، شاشة 15.6 بوصة",
+                    phone: "0500000002"
+                }
+            ];
+            saveProducts();
+        }
+        displayProducts();
+    }
+
+    function saveProducts() {
+        localStorage.setItem('my_products', JSON.stringify(products));
+    }
+
+    function displayProducts() {
+        const container = document.getElementById('productsContainer');
+        
+        if (products.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    🛍️ لا توجد منتجات بعد<br><br>
+                    ${isAdmin ? 'اضغط على "إضافة منتج جديد" لعرض أول منتج لك' : 'تواصل مع الأدمن لإضافة منتجات'}
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = products.map(product => `
+            <div class="product-card">
+                ${isAdmin ? `<button class="delete-product" onclick="deleteProduct(${product.id})">✕</button>` : ''}
+                <img class="product-image" src="${product.image || 'https://picsum.photos/id/26/300/250'}" alt="${product.name}">
+                <div class="product-info">
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">${product.price} <small>₪</small></div>
+                    <div class="product-desc">${product.desc || 'لا يوجد وصف'}</div>
+                    <button class="contact-btn" onclick="contactSeller('${product.phone}')">📞 اتصل بالبائع</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openAddModal() {
+        if (!isAdmin) {
+            showToast('❌ يجب تسجيل الدخول كأدمن أولاً');
+            showLoginModal();
+            return;
+        }
+        document.getElementById('addModal').style.display = 'flex';
+        document.getElementById('productName').value = '';
+        document.getElementById('productPrice').value = '';
+        document.getElementById('productImage').value = '';
+        document.getElementById('productDesc').value = '';
+        document.getElementById('productPhone').value = '';
+    }
+
+    function addProduct() {
+        if (!isAdmin) {
+            showToast('❌ غير مصرح');
+            return;
+        }
+        
+        const name = document.getElementById('productName').value.trim();
+        const price = document.getElementById('productPrice').value;
+        const image = document.getElementById('productImage').value.trim();
+        const desc = document.getElementById('productDesc').value.trim();
+        const phone = document.getElementById('productPhone').value.trim();
+        
+        if (!name) {
+            showToast('❌ الرجاء كتابة اسم المنتج');
+            return;
+        }
+        if (!price || price <= 0) {
+            showToast('❌ الرجاء كتابة سعر صحيح');
+            return;
+        }
+        if (!phone) {
+            showToast('❌ الرجاء كتابة رقم للتواصل');
+            return;
+        }
+        
+        const newProduct = {
+            id: Date.now(),
+            name: name,
+            price: parseFloat(price),
+            image: image || 'https://picsum.photos/id/26/300/250',
+            desc: desc || 'لا يوجد وصف',
+            phone: phone
+        };
+        
+        products.push(newProduct);
+        saveProducts();
+        displayProducts();
+        closeModal();
+        showToast('✅ تم إضافة المنتج بنجاح');
+    }
+
+    function deleteProduct(id) {
+        if (!isAdmin) return;
+        
+        if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+            products = products.filter(p => p.id !== id);
+            saveProducts();
+            displayProducts();
+            showToast('🗑️ تم حذف المنتج');
+        }
+    }
+
+    function clearAllProducts() {
+        if (!isAdmin) {
+            showToast('❌ غير مصرح');
+            return;
+        }
+        
+        if (products.length === 0) {
+            showToast('لا توجد منتجات لحذفها');
+            return;
+        }
+        if (confirm('⚠️ تحذير: هذا سيحذف كل المنتجات نهائياً. هل أنت متأكد؟')) {
+            products = [];
+            saveProducts();
+            displayProducts();
+            showToast('🧹 تم حذف جميع المنتجات');
+        }
+    }
+
+    function contactSeller(phone) {
+        if (!phone) {
+            showToast('❌ لا يوجد رقم تواصل لهذا المنتج');
+            return;
+        }
+        const message = encodeURIComponent('مرحباً، أريد شراء هذا المنتج من معرضك');
+        window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+    }
+
+    function closeModal() {
+        document.getElementById('addModal').style.display = 'none';
+    }
+
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerText = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('addModal');
+        const loginModal = document.getElementById('loginModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+        if (event.target === loginModal) {
+            loginModal.style.display = 'none';
+        }
+    }
+
+    // بدء التشغيل
+    checkAdminSession();
+    loadProducts();
+</script>
+
+</body>
+</html>
